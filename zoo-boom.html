@@ -1,0 +1,632 @@
+<div id="quranGlobalLive">
+<style>
+#quranGlobalLive{direction:rtl;font-family:Tahoma,Arial;background:#020617;color:white;padding:16px;border-radius:24px;max-width:980px;margin:auto}
+#quranGlobalLive *{box-sizing:border-box}
+.qcard{background:linear-gradient(180deg,#0f172a,#020617);border:1px solid rgba(250,204,21,.35);border-radius:24px;padding:18px;box-shadow:0 0 40px rgba(250,204,21,.13)}
+.qtitle{text-align:center;color:#facc15;font-size:30px;font-weight:900}
+.qsub{text-align:center;color:#cbd5e1;margin:8px 0 15px}
+.qinput{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(250,204,21,.35);background:#020617;color:white;margin:7px 0;font-size:16px}
+.qbtn{border:0;border-radius:16px;padding:13px 16px;font-weight:900;cursor:pointer;margin:5px;background:linear-gradient(90deg,#facc15,#f59e0b);color:#111827;box-shadow:0 0 18px rgba(250,204,21,.28)}
+.qsmall{background:#1e293b;color:#facc15;border:1px solid rgba(250,204,21,.35)}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qpill{background:#111827;color:#facc15;border:1px solid rgba(250,204,21,.35);border-radius:999px;padding:8px 13px;font-weight:bold}
+.qayah{background:#000;border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:20px;margin:16px 0;text-align:center;font-size:28px;line-height:2}
+.qref{text-align:center;color:#93c5fd;font-weight:bold;margin-bottom:12px}
+.qoptions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.qopt{background:#1e293b;color:white;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:15px;font-size:18px;font-weight:900;cursor:pointer}
+.qopt:hover{background:#334155;transform:scale(1.02)}
+.correct{background:#16a34a!important}
+.wrong{background:#dc2626!important}
+.qmsg{text-align:center;color:#facc15;font-size:20px;font-weight:900;min-height:32px;margin:12px}
+.qcount{text-align:center;color:#facc15;font-size:30px;font-weight:900;margin:10px 0;min-height:40px;text-shadow:0 0 18px rgba(250,204,21,.6)}
+.qplayers{margin-top:12px;background:#020617;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:10px}
+.qplayer{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:9px;gap:8px}
+.qplayer:last-child{border-bottom:0}
+.hide{display:none!important}
+.liveDot{display:inline-block;width:9px;height:9px;background:red;border-radius:50%;box-shadow:0 0 12px red;animation:pulse 1s infinite}
+.profileModal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:999999;display:flex;align-items:center;justify-content:center;padding:15px}
+.profileInner{width:100%;max-width:430px;background:linear-gradient(180deg,#0f172a,#020617);border:1px solid rgba(250,204,21,.45);border-radius:24px;padding:18px;box-shadow:0 0 45px rgba(250,204,21,.25);text-align:center}
+.profileInner h2{color:#facc15;margin:0 0 10px}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.5}}
+@keyframes qshake{0%,100%{transform:translateX(0)}25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.shake{animation:qshake .25s}
+@media(max-width:650px){
+  .qoptions{grid-template-columns:repeat(2,1fr);gap:7px}
+  .qopt{padding:11px 6px;font-size:14px;border-radius:13px;min-height:50px}
+  .qayah{font-size:20px;padding:14px}
+  .qtitle{font-size:24px}
+  .qcount{font-size:18px !important;
+}
+}
+</style>
+
+<div class="qcard">
+  <div class="qtitle">✨ أكمل الآية LIVE <span class="liveDot"></span></div>
+  <div class="qsub">كل الأصدقاء في نفس التحدي بدون رومات — السؤال يظهر للجميع مباشرة</div>
+
+  <div id="profileBox">
+    <input id="nameInput" class="qinput" placeholder="اكتب اسمك">
+    <input id="channelInput" class="qinput" placeholder="رابط قناتك اختياري">
+    <button class="qbtn" onclick="saveProfile()">دخول التحدي</button>
+  </div>
+
+  <div id="gameBox" class="hide">
+    <div class="qrow">
+      <div class="qpill">LIVE الآن 🔴</div>
+      <div class="qpill">نقاطك: <span id="myScore">0</span></div>
+      <div class="qpill">أخطاءك: <span id="myMistakes">0</span>/5</div>
+      <div class="qpill">السؤال: <span id="roundView">1</span></div>
+    </div>
+
+    <div class="qrow" style="margin-top:10px">
+      <button class="qbtn qsmall" onclick="shareGame()">📤 مشاركة التحدي</button>
+      <button class="qbtn qsmall" onclick="toggleSound()">🔊 الصوت</button>
+      <button class="qbtn qsmall" onclick="openProfileModal()">⚙️ تعديل الملف</button>
+    </div>
+
+    <div id="ayahText" class="qayah">جاري تحميل السؤال...</div>
+    <div id="ayahRef" class="qref"></div>
+    <div id="options" class="qoptions"></div>
+    <div id="msg" class="qmsg"></div>
+    <div id="countdown" class="qcount"></div>
+
+    <div class="qplayers">
+      <b style="color:#facc15">🏆 أفضل 4 لاعبين LIVE</b>
+      <div id="playersBox"></div>
+    </div>
+  </div>
+</div>
+
+<div id="profileModal" class="profileModal hide">
+  <div class="profileInner">
+    <h2>⚙️ تعديل الملف الشخصي</h2>
+    <input id="editNameInput" class="qinput" placeholder="اسمك">
+    <input id="editChannelInput" class="qinput" placeholder="رابط قناتك اختياري">
+    <button class="qbtn" onclick="saveEditedProfile()">حفظ التعديل</button>
+    <button class="qbtn qsmall" onclick="closeProfileModal()">إغلاق</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
+  collection, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCYsZjGk0osAnJr4e2zsjdOeZJn17S26t4",
+  authDomain: "test-game-43ecb.firebaseapp.com",
+  projectId: "test-game-43ecb",
+  storageBucket: "test-game-43ecb.appspot.com",
+  messagingSenderId: "932655834483",
+  appId: "1:932655834483:web:770e4953a7214cc020d106"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let player = JSON.parse(localStorage.getItem("quranGlobalPlayer") || "null");
+let uid = localStorage.getItem("quranGlobalUid") || ("u_" + Math.random().toString(36).slice(2));
+localStorage.setItem("quranGlobalUid", uid);
+
+let roomRef = doc(db,"quranGlobalLive","main");
+let playerRef = doc(db,"quranGlobalLive","main","players",uid);
+
+let data = null;
+let locked = false;
+let soundOn = true;
+let countdownStartedFor = "";
+
+const successSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9b3a6c.mp3");
+const wrongSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8a73467.mp3");
+
+function beep(){
+  if(!soundOn) return;
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = 700;
+    gain.gain.value = 0.08;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(()=>{osc.stop();ctx.close();},120);
+  }catch(e){}
+}
+
+function lightShake(){
+  const card = document.querySelector("#quranGlobalLive .qcard");
+  if(!card) return;
+  card.classList.remove("shake");
+  void card.offsetWidth;
+  card.classList.add("shake");
+}
+
+window.saveProfile = async function(){
+  const name = document.getElementById("nameInput").value.trim();
+  const channel = document.getElementById("channelInput").value.trim();
+
+  if(!name) return alert("اكتب اسمك");
+
+  player = {name, channel};
+  localStorage.setItem("quranGlobalPlayer", JSON.stringify(player));
+
+  profileBox.classList.add("hide");
+  gameBox.classList.remove("hide");
+
+  await enterGame();
+};
+
+async function enterGame(){
+  const oldSnap = await getDoc(playerRef);
+  const old = oldSnap.exists() ? oldSnap.data() : {};
+
+  await setDoc(playerRef,{
+    name:player.name,
+    channel:player.channel || "",
+    score: old.score || 0,
+    mistakes: old.mistakes || 0,
+    lastSeen:Date.now()
+  },{merge:true});
+
+  const snap = await getDoc(roomRef);
+
+  if(!snap.exists() || !snap.data().question){
+    const q = await makeQuestion();
+    await setDoc(roomRef,{
+      round:1,
+      question:q,
+      createdAt:serverTimestamp()
+    },{merge:true});
+  }
+
+  listenGame();
+  listenPlayers();
+}
+
+function listenGame(){
+  onSnapshot(roomRef,snap=>{
+    if(!snap.exists()) return;
+    data = snap.data();
+    renderQuestion();
+
+    const q = data.question;
+    const key = (data.round || 1) + "_" + (q?.winnerUid || "");
+
+    if(q && q.revealed === true && countdownStartedFor !== key){
+      countdownStartedFor = key;
+      startCountdown(5);
+    }
+  });
+}
+
+function listenPlayers(){
+  onSnapshot(collection(db,"quranGlobalLive","main","players"),snap=>{
+    let arr = [];
+    snap.forEach(d=>arr.push({id:d.id,...d.data()}));
+    arr.sort((a,b)=>(b.score||0)-(a.score||0));
+
+    playersBox.innerHTML = arr.slice(0,4).map((p,i)=>{
+      let link = p.channel
+        ? `<a href="${p.channel}" target="_blank" style="color:#22c55e;text-decoration:none">قناته</a>`
+        : `<span style="color:#64748b">بدون رابط</span>`;
+
+      return `
+        <div class="qplayer">
+          <span>${i+1} - ${p.name} ${link}</span>
+          <b style="color:#facc15">${p.score||0}</b>
+        </div>
+      `;
+    }).join("");
+
+    const me = arr.find(p=>p.id===uid);
+    if(me){
+      myScore.textContent = me.score || 0;
+      myMistakes.textContent = me.mistakes || 0;
+    }
+  });
+}
+
+function clean(w){
+  return w.replace(/[۝۞،.؛:!?؟]/g,"").trim();
+}
+
+function shuffle(a){
+  return a.sort(()=>Math.random()-0.5);
+}
+
+async function fetchAyah(){
+  const random = Math.floor(Math.random()*6236)+1;
+  const res = await fetch("https://api.alquran.cloud/v1/ayah/" + random + "/ar");
+  const json = await res.json();
+
+  return {
+    text:json.data.text,
+    ref:json.data.surah.name + " : " + json.data.numberInSurah
+  };
+}
+
+async function makeQuestion(){
+  let a = await fetchAyah();
+  let words = a.text.split(" ").map(clean).filter(x=>x.length>1);
+
+  if(words.length < 5) return makeQuestion();
+
+  let idx = Math.floor(Math.random()*words.length);
+  let answer = words[idx];
+
+  let display = [...words];
+  display[idx] = "____";
+
+  let pool = words.filter(w=>w !== answer);
+  let options = [answer];
+
+  while(options.length < 4){
+    let x = pool[Math.floor(Math.random()*pool.length)] || ["الرحمن","العليم","الحكيم","الصالحات"][options.length];
+    if(!options.includes(x)) options.push(x);
+  }
+
+  return {
+    ayah:"﴿ " + display.join(" ") + " ﴾",
+    answer,
+    options:shuffle(options),
+    ref:a.ref,
+    answered:{},
+    revealed:false,
+    winnerName:"",
+    winnerChannel:"",
+    winnerUid:""
+  };
+}
+
+function renderQuestion(){
+  if(!data || !data.question) return;
+
+  const q = data.question;
+  locked = q.revealed === true;
+
+  roundView.textContent = data.round || 1;
+  ayahText.innerHTML = q.ayah;
+  ayahRef.textContent = q.ref;
+
+  if(q.revealed){
+    msg.innerHTML = `
+      🔥 الإجابة الصحيحة: <span style="color:#22c55e">${q.answer}</span><br>
+      🏆 الفائز: <span style="color:#facc15">${q.winnerName || "لاعب"}</span>
+      ${q.winnerChannel ? `<br><a href="${q.winnerChannel}" target="_blank" style="color:#22c55e">زيارة قناة الفائز</a>` : ""}
+    `;
+  }else{
+    countdown.textContent = "";
+    msg.textContent = "";
+  }
+
+  options.innerHTML = "";
+
+  q.options.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "qopt";
+    b.innerHTML = opt;
+
+    if(q.revealed){
+      if(opt === q.answer) b.classList.add("correct");
+    }
+
+    b.onclick = ()=>answer(opt,b);
+    options.appendChild(b);
+  });
+}
+
+async function answer(opt,btn){
+  if(locked || !data || !data.question || data.question.revealed) return;
+
+  const q = data.question;
+  const isCorrect = opt === q.answer;
+
+  const psnap = await getDoc(playerRef);
+  const p = psnap.data() || {};
+
+  if(isCorrect){
+    locked = true;
+
+    btn.classList.add("correct");
+    msg.textContent = "إجابة صحيحة 🔥";
+    if(soundOn){
+      successSound.currentTime = 0;
+      successSound.play().catch(()=>{});
+    }
+
+    await updateDoc(roomRef,{
+      ["question.answered."+uid]:opt
+    });
+
+    await updateDoc(playerRef,{
+      score:(p.score||0)+10,
+      lastSeen:Date.now()
+    });
+
+    const latest = await getDoc(roomRef);
+    const latestData = latest.data();
+
+    if(latestData.question && latestData.question.revealed !== true){
+      await updateDoc(roomRef,{
+        "question.revealed":true,
+        "question.winnerName":player.name,
+        "question.winnerChannel":player.channel || "",
+        "question.winnerUid":uid
+      });
+    }
+
+  }else{
+    btn.classList.add("wrong");
+    msg.textContent = "خطأ انتظر حتى يجيب أحد صح";
+    lightShake();
+
+    if(soundOn){
+      wrongSound.currentTime = 0;
+      wrongSound.play().catch(()=>{});
+    }
+
+    await updateDoc(playerRef,{
+      mistakes:(p.mistakes||0)+1,
+      lastSeen:Date.now()
+    });
+
+    setTimeout(()=>{
+      btn.classList.remove("wrong");
+    },700);
+  }
+}
+
+function startCountdown(seconds){
+  let c = seconds;
+  countdown.textContent = "🔥 السؤال التالي بعد " + c;
+  beep();
+  lightShake();
+
+  const interval = setInterval(async()=>{
+    c--;
+
+    if(c > 0){
+      countdown.textContent = "🔥 السؤال التالي بعد " + c;
+      beep();
+      lightShake();
+    }else{
+      clearInterval(interval);
+      countdown.textContent = "🔥 السؤال الجديد الآن";
+      beep();
+      setTimeout(()=>{ countdown.textContent = ""; },700);
+      await goNextQuestion();
+    }
+  },1000);
+}
+
+async function goNextQuestion(){
+  const check = await getDoc(roomRef);
+  const checkData = check.data();
+
+  if(!checkData || !checkData.question) return;
+
+  if(checkData.question.revealed === true){
+    const nq = await makeQuestion();
+
+    await updateDoc(roomRef,{
+      round:(checkData.round || 1) + 1,
+      question:nq
+    });
+  }
+}
+
+window.openProfileModal = function(){
+  editNameInput.value = player?.name || "";
+  editChannelInput.value = player?.channel || "";
+  profileModal.classList.remove("hide");
+};
+
+window.closeProfileModal = function(){
+  profileModal.classList.add("hide");
+};
+
+window.saveEditedProfile = async function(){
+  const newName = editNameInput.value.trim();
+  const newChannel = editChannelInput.value.trim();
+
+  if(!newName) return alert("اكتب اسمك");
+
+  player = {
+    name:newName,
+    channel:newChannel || ""
+  };
+
+  localStorage.setItem("quranGlobalPlayer", JSON.stringify(player));
+
+  await updateDoc(playerRef,{
+    name:player.name,
+    channel:player.channel,
+    lastSeen:Date.now()
+  });
+
+  closeProfileModal();
+  alert("تم تحديث الملف الشخصي 🔥");
+};
+
+window.shareGame = function(){
+  const text = "🔥 تحدي أكمل الآية LIVE\nادخل والعب معي الآن بدون رومات 🔥\n" + location.href;
+
+  if(navigator.share){
+    navigator.share({title:"أكمل الآية LIVE",text,url:location.href}).catch(()=>{});
+  }else{
+    navigator.clipboard.writeText(text);
+    alert("تم نسخ رابط التحدي ");
+  }
+};
+
+window.toggleSound = function(){
+  soundOn = !soundOn;
+  alert(soundOn ? "تم تشغيل الصوت" : "تم إيقاف الصوت");
+};
+
+if(player?.name){
+  profileBox.classList.add("hide");
+  gameBox.classList.remove("hide");
+  enterGame();
+}
+</script>
+    
+</div>
+
+
+<div id="quranLivePage">
+
+<style>
+#quranLivePage{
+  direction:rtl;
+  font-family:Tahoma,Arial;
+  background:#020617;
+  color:white;
+  padding:18px;
+  border-radius:22px;
+  max-width:900px;
+  margin:auto;
+  line-height:2;
+}
+
+.qbox{
+  background:linear-gradient(180deg,#0f172a,#020617);
+  border:1px solid rgba(250,204,21,.3);
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 0 40px rgba(250,204,21,.15);
+}
+
+.qtitle{
+  text-align:center;
+  color:#facc15;
+  font-size:28px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.qtext{
+  font-size:16px;
+  color:#e2e8f0;
+}
+
+.qimg{
+  width:100%;
+  border-radius:18px;
+  margin:15px 0;
+  border:1px solid rgba(255,255,255,.1);
+}
+
+.qbtns{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-top:15px;
+}
+
+.btn{
+  border:0;
+  padding:12px 16px;
+  border-radius:14px;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.share{
+  background:linear-gradient(90deg,#facc15,#f59e0b);
+  color:#111;
+}
+
+.top{
+  background:#1e293b;
+  color:#facc15;
+  border:1px solid rgba(250,204,21,.3);
+}
+
+</style>
+
+<div class="qbox">
+
+  <div class="qtitle">📖 أكمل الآية LIVE</div>
+
+  <img class="qimg" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhhqHvxK9Iu1YcAjG7z0RKqAcNobTZvcDWNsxZneD_FW1Eplb5H9DE09XM1m2kMffpMOc5dUYhf9t2PLRO0yTTqfMoZoPr7gjWi8u-eSMi5jp4ApeEfxBeZPtYbvk1Z6TGEbVG9c6RmCNWRFwgKUZ19PRfk5HAFESbMiwFWak0-BMW7b3sigTc29H6Zovc/s1080/quran-live.jpg" alt="LIVE Quran Game">
+
+  <div class="qtext">
+
+تُعد صفحة <b>أكمل الآية LIVE</b> تجربة تفاعلية حديثة تهدف إلى تعليم وحفظ القرآن الكريم بطريقة ممتعة تعتمد على التحدي المباشر بين اللاعبين في نفس اللحظة.
+بدون رومات أو تسجيل معقد، يدخل الجميع في نفس السؤال ويشاهدونه بشكل مباشر (LIVE).
+
+<br><br>
+
+تعتمد فكرة اللعبة على عرض آية قرآنية يتم فيها حذف كلمة واحدة، وعلى اللاعب اختيار الكلمة الصحيحة من بين أربع خيارات.
+هذا الأسلوب يساعد على تقوية الذاكرة، وزيادة التركيز، وربط المعاني القرآنية بطريقة سهلة وسريعة.
+
+<br><br>
+
+عند الدخول، يقوم المستخدم بكتابة اسمه، ثم يدخل مباشرة إلى التحدي.
+يبدأ النظام بعرض الآية، ثم تظهر الخيارات، ويجب على اللاعب الإجابة بسرعة قبل الآخرين.
+كل إجابة صحيحة تمنح نقاط، وكل خطأ يتم تسجيله ضمن الأخطاء المسموحة.
+
+<br><br>
+
+تتميز اللعبة بأنها تعمل بشكل مباشر باستخدام نظام LIVE، مما يعني أن جميع اللاعبين في العالم يشاهدون نفس السؤال في نفس الوقت، ويتم تحديث النتائج بشكل فوري.
+كما يظهر ترتيب أفضل اللاعبين (Leaderboard) أثناء اللعب، مما يزيد من روح المنافسة والحماس.
+
+<br><br>
+
+تحتوي الصفحة أيضاً على عداد زمني بين كل سؤال وآخر، مما يجعل التجربة ديناميكية وسريعة ولا يوجد فيها ملل.
+كما يمكن للاعب مشاركة رابط التحدي مع أصدقائه والدخول في منافسة مباشرة معهم.
+
+<br><br>
+
+تم تصميم هذه الصفحة بأسلوب عصري يعتمد على الألوان الداكنة والذهبية لإعطاء إحساس بالروحانية والفخامة في نفس الوقت، مع تأثيرات جميلة تجعل التجربة أكثر تفاعلاً.
+
+<br><br>
+
+هدف هذا المشروع هو الجمع بين التعليم والترفيه، بحيث يتمكن المستخدم من حفظ القرآن الكريم بطريقة ممتعة، وفي نفس الوقت يعيش أجواء المنافسة والتحدي مع الآخرين.
+
+<br><br>
+
+في النهاية، تعتبر “أكمل الآية LIVE” ليست مجرد لعبة، بل تجربة تعليمية تفاعلية تساعد على تعزيز ارتباط المستخدم بالقرآن الكريم بطريقة حديثة تناسب العصر الرقمي.
+
+  </div>
+
+  <div class="qbtns">
+
+    <button class="btn share" onclick="sharePage()">
+      🚀 مشاركة الصفحة
+    </button>
+
+    <button class="btn top" onclick="scrollTopPage()">
+      ⬆️ الرجوع للأعلى
+    </button>
+
+  </div>
+
+</div>
+
+</div>
+
+<script>
+function sharePage(){
+  const text = "🔥 جرّب أكمل الآية LIVE الآن\n" + location.href;
+
+  if(navigator.share){
+    navigator.share({title:"أكمل الآية LIVE", text, url:location.href});
+  }else{
+    navigator.clipboard.writeText(text);
+    alert("تم نسخ الرابط 👍");
+  }
+}
+
+function scrollTopPage(){
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+</script>
+
+<div class="separator" style="clear: both;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhhqHvxK9Iu1YcAjG7z0RKqAcNobTZvcDWNsxZneD_FW1Eplb5H9DE09XM1m2kMffpMOc5dUYhf9t2PLRO0yTTqfMoZoPr7gjWi8u-eSMi5jp4ApeEfxBeZPtYbvk1Z6TGEbVG9c6RmCNWRFwgKUZ19PRfk5HAFESbMiwFWak0-BMW7b3sigTc29H6Zovc/s1080/ChatGPT%20Image%2030%20%D8%A3%D8%A8%D8%B1%D9%8A%D9%84%202026%D8%8C%2009_31_33%20%D9%85.jpg" style="display: block; padding: 1em 0; text-align: center; "><img alt="" border="0" width="320" data-original-height="720" data-original-width="1080" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhhqHvxK9Iu1YcAjG7z0RKqAcNobTZvcDWNsxZneD_FW1Eplb5H9DE09XM1m2kMffpMOc5dUYhf9t2PLRO0yTTqfMoZoPr7gjWi8u-eSMi5jp4ApeEfxBeZPtYbvk1Z6TGEbVG9c6RmCNWRFwgKUZ19PRfk5HAFESbMiwFWak0-BMW7b3sigTc29H6Zovc/s320/ChatGPT%20Image%2030%20%D8%A3%D8%A8%D8%B1%D9%8A%D9%84%202026%D8%8C%2009_31_33%20%D9%85.jpg"/></a></div>
